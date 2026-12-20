@@ -4,6 +4,7 @@
   "short_name": "Receitas",
   "description": "O caderno de receitas da família, sincronizado entre os aparelhos.",
   "lang": "pt-BR",
+  "start_url": "/receitas-familia/",
   "scope": "/receitas-familia/",
   "display": "standalone",
   "orientation": "portrait",
