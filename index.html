@@ -12,7 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"></noscript>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%B3%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icones/favicon-64.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -2209,7 +2212,7 @@ async function applyImport(){
 const SY={repo:'igor-barreira/receitas-familia',br:'dados',k:'',sha:null,busy:false,again:false,t:null,last:0,err:'',snap:null};
 const SY_LIST=['recipes','log','userCols'];
 try{SY.k=localStorage.getItem('rf-sync-k')||''}catch(e){}
-(function(){const m=location.hash.match(/[#&]k=([^&]+)/);if(m){SY.k=decodeURIComponent(m[1]);try{localStorage.setItem('rf-sync-k',SY.k)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+(function(){const m=location.hash.match(/[#&]k=([^&]+)/);if(m){SY.k=decodeURIComponent(m[1]);try{localStorage.setItem('rf-sync-k',SY.k)}catch(e){}}})();
 try{SY.last=+localStorage.getItem('rf-sync-last')||0}catch(e){}
 const syOn=()=>!!SY.k&&location.protocol.startsWith('http');
 /* marca o horário de cada item que mudou e guarda o que foi apagado */
@@ -2305,9 +2308,14 @@ function syncInit(){
 }
 function syncInfo(){
   if(!location.protocol.startsWith('http'))return '';
-  if(!SY.k)return `<br><br><b>Sincronização desligada</b> neste aparelho. Abra o link com o código que o Igor mandou.`;
+  if(!SY.k)return `<br><br><b>Sincronização desligada</b> neste aparelho. <a href="#" onclick="event.preventDefault();askSyncKey();openBackup()">Colar o link do Igor</a>`;
   const hh=SY.last?new Date(SY.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
   return `<br><br><b>Sincronizado entre aparelhos.</b> ${SY.err?SY.err+'. Tenta de novo sozinho.':hh?'Última vez às '+hh+'.':'Sincronizando…'}`;
+}
+function askSyncKey(){
+  const v=prompt('Para ver as mesmas receitas nos outros aparelhos, cole aqui o link que o Igor mandou:');
+  const m=v&&(v.match(/k=([^&\s]+)/)||v.trim().match(/^(github_pat_\S+)$/));
+  if(!m)return;SY.k=decodeURIComponent(m[1]);try{localStorage.setItem('rf-sync-k',SY.k)}catch(e){}syncInit();toast('Sincronização ligada');
 }
 function copySyncLink(){
   const u=location.origin+location.pathname+'#k='+encodeURIComponent(SY.k);
@@ -2342,6 +2350,8 @@ if(document.readyState==='complete')setTimeout(loadFonts,150);else addEventListe
   if([...usedImgIds()].some(id=>!isSeed(id)))refreshAll();
   if(S._purge){S._purge.forEach(imgDel);delete S._purge;save()}
   syncInit();
+  if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(location.protocol==='https:'&&!SY.k&&matchMedia('(display-mode: standalone)').matches)setTimeout(askSyncKey,1200);
   if(!canLS)setTimeout(()=>toast('ℹ️ Aqui as mudanças não ficam salvas. Use o backup.',4500),600);
 })();
 </script>
