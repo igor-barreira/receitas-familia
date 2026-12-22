@@ -672,6 +672,20 @@ body{background:#E7DED2}
   .nav{height:64px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-bottom:0}
   .toast{bottom:calc(64px + 30px + env(safe-area-inset-bottom,0px))}
 }
+/* links guardados */
+.qbdg{position:absolute;top:8px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F2A900;color:#161412;font:700 11px/20px var(--f);font-style:normal}
+.lkadd{margin:0 20px 18px;background:var(--sur);border-radius:20px;padding:16px;box-shadow:var(--sh1)}
+.lkhint{font-size:14px;line-height:1.45;color:#6F6960;margin-bottom:12px}
+.lkrow{display:flex;gap:8px}.lkrow .finp{flex:1;min-width:0;margin:0}
+.lkpaste{flex:none;border:0;border-radius:14px;padding:0 16px;background:var(--accl,#E2EDE5);color:var(--acc);font:700 14px var(--f)}
+.lki{display:flex;align-items:center;gap:12px;margin:0 20px 10px;background:var(--sur);border-radius:18px;padding:12px 12px 12px 14px;box-shadow:var(--sh1)}
+.lki .lkic{flex:none;width:40px;height:40px;border-radius:12px;background:#E3EEF7;display:flex;align-items:center;justify-content:center}
+.lki .lkic svg{width:20px;height:20px;fill:none;stroke:#2C5E86;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lki .lkt{flex:1;min-width:0}.lki b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lki span{display:block;font-size:12px;color:#8A8378;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lki a,.lki button{flex:none;border:0;background:none;color:var(--acc);font:700 13px var(--f);text-decoration:none;padding:8px 6px}
+.lki button.rm{color:#B23F31}
+.lki.done{opacity:.7}.lki.done .lkic{background:var(--accl,#E2EDE5)}.lki.done .lkic svg{stroke:var(--acc)}
 /* origem: nossa (livro/caderno) × da internet */
 .oseg{display:flex;gap:8px;margin-bottom:4px}
 .oseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px solid var(--brd);background:var(--sur);font:600 14px var(--f);color:var(--tx2,#5C574F)}
@@ -727,6 +741,7 @@ body{background:#E7DED2}
         <div class="qarow">
           <button class="qab" onclick="go('calendar')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Álbum</span></button>
           <button class="qab" onclick="openNewRecipe()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Nova Receita</span></button>
+          <button class="qab" onclick="go('links')" style="position:relative"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Links</span><i class="qbdg" id="lk-bdg" hidden></i></button>
           <button class="qab" onclick="go('favs')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></button>
         </div>
         <div class="sbar2"><h2 class="stitle">Sugestão do Dia</h2><button class="sall" onclick="shuffleSug()">Sortear outra</button></div>
@@ -818,6 +833,28 @@ body{background:#E7DED2}
     </div>
 
     <!-- ══════ COLEÇÃO ══════ -->
+    <div id="links" class="scr">
+      <div class="sbar"><span class="clock">9:41</span></div>
+      <div class="subhdr">
+        <button class="bkbtn" onclick="back()" aria-label="Voltar"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div style="flex:1;min-width:0"><h1 class="ttl">Links guardados</h1><div class="sub" id="lk-sub">Receitas para colocar no app</div></div>
+      </div>
+      <div class="scrl">
+        <div class="lkadd">
+          <div class="lkhint">Achou uma receita boa na internet? Copie o link e cole aqui. O Igor coloca ela no app depois.</div>
+          <div class="lkrow"><input type="url" class="finp" id="lk-url" placeholder="Cole o link aqui" inputmode="url" autocomplete="off" enterkeyhint="done">
+            <button class="lkpaste" onclick="pasteLink()" type="button">Colar</button></div>
+          <input type="text" class="finp" id="lk-note" placeholder="Nome ou observação (opcional)" maxlength="120" style="margin-top:8px">
+          <button class="fpbtn" style="margin-top:10px;width:100%" onclick="addLink()">Guardar link</button>
+        </div>
+        <div class="slbl" id="lk-plbl">Esperando para entrar no app</div>
+        <div id="lk-pend"></div>
+        <div class="slbl" id="lk-dlbl" hidden>Já estão no app</div>
+        <div id="lk-done"></div>
+        <div class="sp"></div>
+      </div>
+    </div>
+
     <div id="collection" class="scr">
       <div class="sbar"><span class="clock">9:41</span></div>
       <div class="subhdr">
@@ -1428,7 +1465,7 @@ try{localStorage.setItem('__rf','1');localStorage.removeItem('__rf');canLS=true}
 let S=null;
 const SEED_VER=2;
 const OLD_SAMPLES=new Set(['Macarrão à Bolonhesa da Vó Maria','Pizza de Domingo','Costela no Bafo do Papai','Peixe Assado com Limão','Frango Grelhado com Ervas','Salada Caesar Caseira','Bolo de Chocolate da Mamãe','Mousse de Chocolate Belga','Pudim de Leite Condensado','Coelho de Chocolate','Rabanada de Natal','Coxinha da Vó','Hambúrguer Artesanal da Casa','Sorvete de Morango','Salada Grega']);
-function freshState(){return {recipes:JSON.parse(JSON.stringify(RECIPES)),userCols:[],log:[],opened:{},lastBackup:null,seedVer:SEED_VER}}
+function freshState(){return {recipes:JSON.parse(JSON.stringify(RECIPES)),userCols:[],links:[],log:[],opened:{},lastBackup:null,seedVer:SEED_VER}}
 /* troca as 15 receitas de exemplo antigas pelas da família; mantém as que você criou */
 function migrateSeed(){
   const old=r=>OLD_SAMPLES.has(r.n)&&!r.seedVer;
@@ -1447,7 +1484,7 @@ function loadState(){
   let raw=null;
   if(canLS){try{raw=JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){raw=null}}
   S=(raw&&Array.isArray(raw.recipes))?raw:freshState();
-  S.userCols=S.userCols||[];S.log=S.log||[];S.opened=S.opened||{};
+  S.userCols=S.userCols||[];S.links=S.links||[];S.log=S.log||[];S.opened=S.opened||{};
   if(S.seedVer!==SEED_VER){migrateSeed();if(canLS)try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
   RID=Math.max(0,...S.recipes.map(r=>r.id))+1;
 }
@@ -1565,7 +1602,7 @@ function back(){
   hist.pop();show(hist[hist.length-1]);syncGuard();
 }
 function onShow(id){
-  ({home:renderHome,search:renderSearch,cats:renderCats,favs:renderFavs,catlist:renderCatList,collection:renderCollection,calendar:renderCal,cook:enterCook,detail:()=>renderDetail()}[id]||(()=>{}))();
+  ({home:renderHome,search:renderSearch,cats:renderCats,favs:renderFavs,catlist:renderCatList,collection:renderCollection,calendar:renderCal,cook:enterCook,links:renderLinks,detail:()=>renderDetail()}[id]||(()=>{}))();
 }
 /* folhas */
 function openSheet(id){if(sheets.includes(id))return;$('toast').classList.remove('show');sheets.push(id);$(id).classList.add('open');syncGuard();
@@ -1661,6 +1698,7 @@ function shuffleSug(){
 }
 function monthCount(){const p=todayISO().slice(0,7);return S.log.filter(e=>e.date.startsWith(p)).length}
 function renderHome(){
+  const nLk=(S.links||[]).filter(l=>!l.done).length;$('lk-bdg').hidden=!nLk;$('lk-bdg').textContent=nLk;
   const nNet=S.recipes.filter(isNet).length;$('h-total').textContent=S.recipes.length-nNet;$('h-net').textContent=nNet;$('h-net-w').hidden=!nNet;
   $('h-total').closest('.gst').classList.toggle('g4',!!nNet);
   $('h-month').nextElementSibling.textContent=nNet?'No mês':'Feitas no mês';
@@ -2099,6 +2137,36 @@ function resetForm(){
   $('nr-name').classList.remove('err');$('nr-dif').value='';formPhotoNew=null;setFormPhoto(null);
   delRecArm=0;$('nr-del').textContent='Excluir esta receita';
 }
+/* links guardados: a família cola o link; depois o Igor (com o Claude) transforma em receita e marca done */
+const LINKI='<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',CHKI='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+const cleanUrl=u=>{u=(u||'').trim();const m=u.match(/https?:\/\/\S+/i);if(m)u=m[0];else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;else return '';return u.replace(/[)\]>.,;]+$/,'')};
+const fmtDia=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+async function pasteLink(){try{const t=await navigator.clipboard.readText();if(t){$('lk-url').value=t.trim();return}}catch(e){}toast('Toque e segure no campo e escolha Colar');$('lk-url').focus()}
+function addLink(){
+  const url=cleanUrl($('lk-url').value);
+  if(!url){$('lk-url').classList.add('err');toast('Cole um link de receita');$('lk-url').focus();return}
+  $('lk-url').classList.remove('err');
+  if(S.links.some(l=>l.url===url)){toast('Esse link já está guardado');return}
+  S.links.unshift({id:Math.max(Date.now(),...S.links.map(l=>l.id+1)),url,note:$('lk-note').value.trim(),at:new Date().toISOString(),done:false});
+  $('lk-url').value='';$('lk-note').value='';save();renderLinks();renderHome();toast('Link guardado');
+}
+let rmLinkArm={id:0,t:0};
+function rmLink(id){
+  if(rmLinkArm.id!==id||Date.now()-rmLinkArm.t>3000){rmLinkArm={id,t:Date.now()};toast('Toque de novo em Apagar para confirmar');return}
+  S.links=S.links.filter(l=>l.id!==id);save();renderLinks();renderHome();toast('Link apagado');
+}
+function lkItem(l){
+  const site=siteOf(l.url),r=l.rid&&findR(l.rid);
+  const t=esc(l.note||site||l.url),sub=esc((l.note?site+' · ':'')+'guardado em '+fmtDia(l.at));
+  if(l.done)return `<div class="lki done"><div class="lkic">${CHKI}</div><div class="lkt"><b>${r?esc(r.n):t}</b><span>${sub}</span></div>${r?`<button onclick="openDetail(${r.id})">Abrir</button>`:''}</div>`;
+  return `<div class="lki"><div class="lkic">${LINKI}</div><div class="lkt"><b>${t}</b><span>${sub}</span></div><a href="${esc(l.url)}" target="_blank" rel="noopener">Ver</a><button class="rm" onclick="rmLink(${l.id})">Apagar</button></div>`;
+}
+function renderLinks(){
+  const pend=S.links.filter(l=>!l.done),done=S.links.filter(l=>l.done);
+  $('lk-sub').textContent=pend.length?plural(pend.length,'link esperando','links esperando'):'Receitas para colocar no app';
+  $('lk-pend').innerHTML=pend.length?pend.map(lkItem).join(''):`<div style="margin:0 20px 16px">${emptyBox('Nenhum link esperando','<br>Os links guardados aparecem aqui.')}</div>`;
+  $('lk-dlbl').hidden=!done.length;$('lk-done').innerHTML=done.map(lkItem).join('');
+}
 const LIVRO_PADRAO='Caderno da família';
 const isNet=r=>r.src==='net';
 const siteOf=u=>{try{return new URL(/^https?:/i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch(e){return ''}};
@@ -2253,7 +2321,7 @@ function cancelImport(){pendingImport=null;$('bk-confirm').hidden=true}
 async function applyImport(){
   const d=pendingImport;if(!d)return;
   for(const [id,url] of Object.entries(d.images||{})){try{const b=await (await fetch(url)).blob();await imgPut(b,id)}catch(e){}}
-  S=d.state;S.userCols=S.userCols||[];S.log=S.log||[];S.opened=S.opened||{};
+  S=d.state;S.userCols=S.userCols||[];S.links=S.links||[];S.log=S.log||[];S.opened=S.opened||{};
   if(S.seedVer!==SEED_VER)migrateSeed();
   RID=Math.max(0,...S.recipes.map(r=>r.id))+1;save();imgGC();
   pendingImport=null;closeSheetNow('bk-mov');go('home');refreshAll();toast('Backup restaurado');
@@ -2265,7 +2333,7 @@ async function applyImport(){
    O código de acesso fica só no aparelho (chega pelo link #k=...). Junta por item: vale a mudança mais recente.
 ═══════════════════════════════════════ */
 const SY={repo:'igor-barreira/receitas-familia',br:'dados',k:'',sha:null,busy:false,again:false,t:null,last:0,err:'',snap:null};
-const SY_LIST=['recipes','log','userCols'];
+const SY_LIST=['recipes','log','userCols','links'];
 try{SY.k=localStorage.getItem('rf-sync-k')||''}catch(e){}
 (function(){const m=location.hash.match(/[#&]k=([^&]+)/);if(m){SY.k=decodeURIComponent(m[1]);try{localStorage.setItem('rf-sync-k',SY.k)}catch(e){}}})();
 try{SY.last=+localStorage.getItem('rf-sync-last')||0}catch(e){}
@@ -2380,7 +2448,7 @@ function copySyncLink(){
 /* ═══════════════════════════════════════
    GERAL
 ═══════════════════════════════════════ */
-function refreshAll(){renderHome();renderCats();renderFavs();if(cur==='search')renderSearch();if(cur==='catlist')renderCatList();if(cur==='collection')renderCollection();if(cur==='calendar')renderCal();if(cur==='detail'||cur==='cook')renderDetail();if(cur==='cook'){renderCkIngs();updCk()}}
+function refreshAll(){renderHome();if(cur==='links')renderLinks();renderCats();renderFavs();if(cur==='search')renderSearch();if(cur==='catlist')renderCatList();if(cur==='collection')renderCollection();if(cur==='calendar')renderCal();if(cur==='detail'||cur==='cook')renderDetail();if(cur==='cook'){renderCkIngs();updCk()}}
 /* teclado: Enter/Espaço em cartões clicáveis */
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}
