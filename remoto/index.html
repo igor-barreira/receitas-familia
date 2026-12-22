@@ -100,7 +100,7 @@ select,.chip{background:var(--bg3);color:var(--tx);border:0;border-radius:99px;p
   <h2>Controle Remoto</h2>
   <p>Digite o código de acesso que o Claude te passou no PC.</p>
   <input id="eCod" placeholder="código (xxxx-xxxx-xxxx-xxxx)" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <input id="eTok" placeholder="chave do GitHub (github_pat_...)" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <input id="eTok" placeholder="chave do GitHub ou link do app Receitas" autocomplete="off" autocapitalize="none" spellcheck="false">
   <button id="eOk">Entrar</button>
 </div>
 <div id="aviso"></div>
@@ -278,7 +278,8 @@ async function entrar(){
   }catch(e){}
   $('#entrada').classList.remove('on');render.forcar=true;render();vigiar();
 }
-$('#eOk').onclick=()=>{const c=$('#eCod').value.trim().toLowerCase(),k=$('#eTok').value.trim();if(!c||!k){aviso('Preencha os campos.');return}
+$('#eOk').onclick=()=>{const c=$('#eCod').value.trim().toLowerCase();let k=$('#eTok').value.trim();
+  const mk=k.match(/[#&]k=([^&\s]+)/);if(mk)k=decodeURIComponent(mk[1]);   // aceita o link de sincronização das Receitasif(!c||!k){aviso('Preencha os campos.');return}
   COD=c;TOK=k;LS.set('cr-c',c);LS.set('cr-k',k);entrar()};
 entrar();
 </script>
