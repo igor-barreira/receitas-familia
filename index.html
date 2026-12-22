@@ -672,6 +672,21 @@ body{background:#E7DED2}
   .nav{height:64px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-bottom:0}
   .toast{bottom:calc(64px + 30px + env(safe-area-inset-bottom,0px))}
 }
+/* origem: nossa (livro/caderno) × da internet */
+.oseg{display:flex;gap:8px;margin-bottom:4px}
+.oseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px solid var(--brd);background:var(--sur);font:600 14px var(--f);color:var(--tx2,#5C574F)}
+.oseg button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.oseg button.on{border-color:var(--acc);background:var(--accl,#E2EDE5);color:var(--acc)}
+.osrc{display:flex;align-items:center;gap:10px;background:var(--sur);border-radius:16px;padding:12px 14px;margin-bottom:16px;box-shadow:var(--sh1);font-size:14px;line-height:1.35}
+.osrc svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.osrc b{display:block;font-weight:700}.osrc span{color:#6F6960;word-break:break-word}
+.osrc a{margin-left:auto;flex:none;font-weight:700;color:var(--acc);text-decoration:none;padding:8px 12px;border-radius:999px;background:var(--accl,#E2EDE5)}
+.netb{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.94);color:#2C5E86;font:700 11px var(--f);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.netb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.rtag.net{background:#E3EEF7;color:#2C5E86}
+.cnet{display:flex;align-items:center;gap:14px;width:calc(100% - 40px);margin:-8px 20px 18px;padding:16px 18px;border:0;border-radius:24px;background:#2C5E86;color:#fff;text-align:left;font-family:var(--f)}
+.cnet .ic{width:30px;height:30px;stroke:#fff;flex:none}.cnet .cn{font:800 17px var(--fh,var(--f))}.cnet .cq{font-size:13px;opacity:.85}.cnet .cgo{margin-left:auto;font-size:26px;opacity:.8}
+.gst.g4{gap:22px}.gst.g4 span{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -703,7 +718,8 @@ body{background:#E7DED2}
           <svg class="ic gwm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18"/><path d="M4.5 18.5a7.5 7.5 0 0 1 15 0"/><path d="M12 11V9.2"/><circle cx="12" cy="8.2" r="1.1"/></svg>
           <div style="font-size:13px;opacity:.9;margin-bottom:14px;letter-spacing:.2px">Livro de Receitas da Família</div>
           <div class="gst">
-            <div><b id="h-total">0</b><span>Receitas</span></div>
+            <div><b id="h-total">0</b><span>Nossas</span></div>
+            <div id="h-net-w" hidden><b id="h-net">0</b><span>Internet</span></div>
             <div><b id="h-favs">0</b><span>Favoritas</span></div>
             <div><b id="h-month">0</b><span>Feitas no mês</span></div>
           </div>
@@ -723,6 +739,8 @@ body{background:#E7DED2}
         <div id="home-salgadas"></div>
         <div class="sbar2" style="margin-top:18px"><h2 class="stitle">Doces</h2><button class="sall" onclick="openCat('doces')">Ver todas</button></div>
         <div id="home-doces"></div>
+        <div class="sbar2" style="margin-top:18px"><h2 class="stitle">Da internet</h2><button class="sall" onclick="openCat('internet')">Ver todas</button></div>
+        <div id="home-net"></div>
         <div class="sp"></div>
       </div>
       <nav class="nav" data-active="home" aria-label="Navegação principal"></nav>
@@ -742,7 +760,8 @@ body{background:#E7DED2}
         <button class="chip" data-q="salgad">Salgadas</button>
         <button class="chip" data-q="doce">Doces</button>
         <button class="chip" data-q="rápid">Rápidas</button>
-        <button class="chip" data-q="familia">Da família</button>
+        <button class="chip" data-q=":nossa">Nossas</button>
+        <button class="chip" data-q=":net">Da internet</button>
         <button class="chip" data-q="gelado">Geladas</button>
       </div>
       <div class="scrl" id="sresults"></div>
@@ -760,6 +779,7 @@ body{background:#E7DED2}
           <button class="cmc" style="background:linear-gradient(135deg,#C17B3F,#7A4520)" onclick="openCat('salgadas')"><svg class="ic ce" viewBox="0 0 24 24" aria-hidden="true" data-icon="salgada"></svg><div class="cn">Salgadas</div><div class="cq" id="c-salgadas">0 receitas</div></button>
           <button class="cmc" style="background:linear-gradient(135deg,#A0566B,#6B3344)" onclick="openCat('doces')"><svg class="ic ce" viewBox="0 0 24 24" aria-hidden="true" data-icon="doce"></svg><div class="cn">Doces</div><div class="cq" id="c-doces">0 receitas</div></button>
         </div>
+        <button class="cnet" onclick="openCat('internet')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" data-icon="internet"></svg><div><div class="cn">Da internet</div><div class="cq" id="c-net">0 receitas</div></div><span class="cgo">›</span></button>
         <div class="slbl">Salgadas</div>
         <div class="cg" id="cg-salgad"></div>
         <div class="slbl" style="padding-top:16px">Doces</div>
@@ -836,6 +856,7 @@ body{background:#E7DED2}
           <h1 class="dname" id="d-name">—</h1>
           <div class="dbdg" id="d-badges"></div>
           <div class="dstats" id="d-stats"></div>
+          <div class="osrc" id="d-src"></div>
           <div class="story" id="d-story" hidden></div>
           <button class="ckbtn" onclick="go('cook')"><svg viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>Iniciar Modo Cozinha</button>
           <button class="sbtn" onclick="openFinish(false)">✓ Já fiz — registrar no Álbum</button>
@@ -1043,6 +1064,15 @@ body{background:#E7DED2}
         </div>
         <label class="flbl" for="nr-name">Nome da receita *</label>
         <input type="text" class="finp" placeholder="Ex: Frango assado da mamãe" id="nr-name" maxlength="80">
+        <span class="flbl">De onde é a receita?</span>
+        <div class="oseg" role="group" aria-label="Origem da receita">
+          <button type="button" id="or-nossa" onclick="setOrig('nossa')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Nossa</button>
+          <button type="button" id="or-net" onclick="setOrig('net')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Da internet</button>
+        </div>
+        <div id="or-nossa-box"><label class="flbl" for="nr-livro">De qual livro ou caderno?</label>
+          <input type="text" class="finp" placeholder="Ex: Caderno da Vó Lourdes" id="nr-livro" maxlength="80" list="livros-dl"><datalist id="livros-dl"></datalist></div>
+        <div id="or-net-box" hidden><label class="flbl" for="nr-url">Link de onde pegamos</label>
+          <input type="url" class="finp" placeholder="Cole aqui o link do site" id="nr-url" maxlength="600" inputmode="url" autocomplete="off"></div>
         <div class="frow">
           <div><label class="flbl" for="nr-type">Tipo</label><select class="fsel" id="nr-type" onchange="fillCatOptions()"><option value="salgad">Salgada</option><option value="doce">Doce</option></select></div>
           <div><label class="flbl" for="nr-cat">Categoria</label><select class="fsel" id="nr-cat"></select></div>
@@ -1317,6 +1347,7 @@ const RECIPES = [
    UTILITÁRIOS
 ═══════════════════════════════════════ */
 const ICONS={
+  internet:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
   salgada:'<path d="M3 18.5h18"/><path d="M4.5 18.5a7.5 7.5 0 0 1 15 0"/><path d="M12 11V9.2"/><circle cx="12" cy="8.2" r="1.1"/><path d="M8.2 14.2a4.6 4.6 0 0 1 2.3-1.9"/>',
   doce:'<path d="M4 20h16"/><path d="M5 20v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M5 15.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12V8.6"/><path d="M12 4c.9.9 1 2 0 2.9-1-.9-.9-2 0-2.9z"/>',
   massas:'<path d="M3.5 12.5h17"/><path d="M4.5 12.5a7.5 7.5 0 0 0 15 0"/><path d="M8.5 12.5c0-2 .6-3.4 1.6-4.4"/><path d="M11.6 12.5c0-2.6.4-4.4 1.2-5.8"/><path d="M14.7 12.5c0-2 .9-3.6 2.3-4.6"/><path d="M15.5 3.5l-2.7 3.2"/><path d="M18 4.5l-1 4"/>',
@@ -1386,7 +1417,7 @@ const TYPECOL={salgada:['#C17B3F','#8B5520'],doce:['#A0566B','#6B3344']};
 const hasTag=(r,t)=>tags(r).includes(t);
 const catOf=r=>ALL_CATS.find(k=>hasTag(r,k))||'';
 const catLabel=r=>{const k=catOf(r);return k?CATS[k][1]:''};
-function allInCat(key){const t={salgadas:'salgad',doces:'doce'}[key]||key;return S.recipes.filter(r=>hasTag(r,t))}
+function allInCat(key){if(key==='internet')return S.recipes.filter(isNet);if(key==='nossas')return S.recipes.filter(r=>!isNet(r));const t={salgadas:'salgad',doces:'doce'}[key]||key;return S.recipes.filter(r=>hasTag(r,t))}
 
 /* ═══════════════════════════════════════
    ARMAZENAMENTO (dados no aparelho)
@@ -1596,12 +1627,13 @@ const artStyle=(r,a,b)=>{const [c1,c2]=catColors(r);return `background:#F5EAD9;b
 const art=r=>`<span class="art" style="${artStyle(r)}">${svgI(iconKey(r))}</span>`;
 function thumb(r){const u=imgUrl(r.photo);return u?`<img src="${u}" alt="" loading="lazy" decoding="async">`:art(r)}
 const kb=`tabindex="0" role="button"`;
+const NETB='<span class="netb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Internet</span>';
 function rhCard(r,heart){
-  return `<div class="rh" ${kb} onclick="openDetail(${r.id})"><div class="thmb">${thumb(r)}</div><div class="ri"><div class="rn">${esc(r.n)}</div><div class="rm"><span class="mp">${svgI('relogio','mi')}${esc(r.t)}</span><span class="mp">${ratingHTML(r)}</span></div>${catLabel(r)?`<div class="rtag">${catLabel(r)}</div>`:''}</div>${heart?`<svg class="rfav" viewBox="0 0 24 24" fill="#B23F31" stroke="#B23F31" stroke-width="1.5" aria-label="Favorita">${SVG_HEART}</svg>`:''}</div>`;
+  return `<div class="rh" ${kb} onclick="openDetail(${r.id})"><div class="thmb">${thumb(r)}</div><div class="ri"><div class="rn">${esc(r.n)}</div><div class="rm"><span class="mp">${svgI('relogio','mi')}${esc(r.t)}</span><span class="mp">${ratingHTML(r)}</span></div>${isNet(r)?`<div class="rtag net">Da internet${r.url&&siteOf(r.url)?' · '+esc(siteOf(r.url)):''}</div>`:catLabel(r)?`<div class="rtag">${catLabel(r)}</div>`:''}</div>${heart?`<svg class="rfav" viewBox="0 0 24 24" fill="#B23F31" stroke="#B23F31" stroke-width="1.5" aria-label="Favorita">${SVG_HEART}</svg>`:''}</div>`;
 }
 function gcCard(r){
   const on=!!r.fav;
-  return `<div class="gc${isDocetype(r)?' dc':''}"><button class="gcmain" onclick="openDetail(${r.id})"><div class="gcimg">${thumb(r)}</div><div class="gcn">${esc(r.n)}</div><div class="gcm">${svgI('relogio','mi')}${esc(r.t)}</div></button><button class="gcfav${on?' on':''}" onclick="quickFav(${r.id})" aria-pressed="${on}" aria-label="${on?'Remover dos favoritos':'Favoritar'}: ${esc(r.n)}"><svg viewBox="0 0 24 24">${SVG_HEART}</svg></button></div>`;
+  return `<div class="gc${isDocetype(r)?' dc':''}"><button class="gcmain" onclick="openDetail(${r.id})"><div class="gcimg">${isNet(r)?NETB:''}${thumb(r)}</div><div class="gcn">${esc(r.n)}</div><div class="gcm">${svgI('relogio','mi')}${esc(r.t)}</div></button><button class="gcfav${on?' on':''}" onclick="quickFav(${r.id})" aria-pressed="${on}" aria-label="${on?'Remover dos favoritos':'Favoritar'}: ${esc(r.n)}"><svg viewBox="0 0 24 24">${SVG_HEART}</svg></button></div>`;
 }
 const gcGrid=list=>`<div class="gcg">${list.map(gcCard).join('')}</div>`;
 function quickFav(id){const r=findR(id);if(!r)return;r.fav=!r.fav;save();refreshAll();toast(r.fav?'Adicionada aos favoritos':'Removida dos favoritos')}
@@ -1629,7 +1661,9 @@ function shuffleSug(){
 }
 function monthCount(){const p=todayISO().slice(0,7);return S.log.filter(e=>e.date.startsWith(p)).length}
 function renderHome(){
-  $('h-total').textContent=S.recipes.length;
+  const nNet=S.recipes.filter(isNet).length;$('h-total').textContent=S.recipes.length-nNet;$('h-net').textContent=nNet;$('h-net-w').hidden=!nNet;
+  $('h-total').closest('.gst').classList.toggle('g4',!!nNet);
+  $('h-month').nextElementSibling.textContent=nNet?'No mês':'Feitas no mês';
   $('h-favs').textContent=S.recipes.filter(r=>r.fav).length;
   $('h-month').textContent=monthCount();
   const sug=findR(sugId)||daySug();
@@ -1638,7 +1672,8 @@ function renderHome(){
   const rec=Object.entries(S.opened).sort((a,b)=>b[1]-a[1]).map(([id])=>findR(+id)).filter(Boolean).slice(0,6);
   $('home-recent-wrap').hidden=!rec.length;
   $('home-recent').innerHTML=rec.map(rvCard).join('');
-  const sal=allInCat('salgadas'),doc=allInCat('doces');
+  const sal=allInCat('salgadas').filter(r=>!isNet(r)),doc=allInCat('doces').filter(r=>!isNet(r)),net=allInCat('internet');
+  $('home-net').innerHTML=net.length?gcGrid(net.slice(0,4)):emptyBox('Nenhuma receita da internet ainda','<br>Em Nova Receita, escolha <b>Da internet</b> e cole o link.');
   $('home-salgadas').innerHTML=sal.length?gcGrid(sal.slice(0,4)):emptyBox('Nenhuma salgada ainda');
   $('home-doces').innerHTML=doc.length?gcGrid(doc.slice(0,4)):emptyBox('Nenhum doce ainda');
   $('home-cats').innerHTML=HOME_CATS.filter(k=>S.recipes.some(r=>hasTag(r,k))).map(k=>`<button class="hchip" onclick="openCat('${k}')">${svgI(CATS[k][0])}<span>${CATS[k][1]}</span></button>`).join('');
@@ -1654,13 +1689,13 @@ $('chips').addEventListener('click',e=>{
   chipQ=c.dataset.q;renderSearch();
 });
 function clearSearch(){$('srch-inp').value='';renderSearch();$('srch-inp').focus()}
-const searchText=r=>norm([r.n,r.g,catLabel(r),r.dif,r.t,r.ings.map(i=>i.nm).join(' '),r.steps.join(' '),r.story,r.tip].join(' '));
+const searchText=r=>norm([r.n,r.g,catLabel(r),r.dif,r.t,isNet(r)?'internet '+(r.url||''):'nossa '+(r.livro||LIVRO_PADRAO),r.ings.map(i=>i.nm).join(' '),r.steps.join(' '),r.story,r.tip].join(' '));
 function renderSearch(){
   const q=$('srch-inp').value;
   $('srch-clr').hidden=!q;
   const words=norm(q).split(/\s+/).filter(Boolean);
   const fil=S.recipes.filter(r=>{
-    if(chipQ&&!hasTag(r,chipQ))return false;
+    if(chipQ===':nossa'){if(isNet(r))return false}else if(chipQ===':net'){if(!isNet(r))return false}else if(chipQ&&!hasTag(r,chipQ))return false;
     if(!words.length)return true;
     const t=searchText(r);return words.every(w=>t.includes(w));
   });
@@ -1685,12 +1720,13 @@ function renderCats(){
   $('cg-doce').innerHTML=catKeys('doce').map(catCard).join('');
   $('c-salgadas').textContent=plural(allInCat('salgadas').length,'receita');
   $('c-doces').textContent=plural(allInCat('doces').length,'receita');
+  $('c-net').textContent=plural(allInCat('internet').length,'receita');
   $('cattotlbl').textContent=plural(S.recipes.length,'receita organizada','receitas organizadas');
 }
 let curCat='massas';
 function openCat(key){curCat=key;if(cur==='catlist')renderCatList();else go('catlist')}
 function renderCatList(){
-  const info=CATS[curCat]||{salgadas:['salgada','Salgadas',...TYPECOL.salgada],doces:['doce','Doces',...TYPECOL.doce]}[curCat];
+  const info=CATS[curCat]||{salgadas:['salgada','Salgadas',...TYPECOL.salgada],doces:['doce','Doces',...TYPECOL.doce],internet:['internet','Da internet','#2C5E86','#1D4566'],nossas:['livro','Nossas receitas',...TYPECOL.salgada]}[curCat];
   const items=allInCat(curCat);
   $('cl-title').textContent=info[1];$('cl-emoji').innerHTML=svgI(info[0]);$('cl-emoji').style.cssText=`background:${tint(info[2],16)};color:${info[3]}`;
   $('cl-sub').textContent=plural(items.length,'receita');
@@ -1800,6 +1836,9 @@ function renderDetail(){
   const stat=(ic,v,l)=>`<div class="stbox">${svgI(ic)}<b>${v}</b><span>${l}</span></div>`;
   $('d-stats').innerHTML=stat('relogio',r.prepMin!=null&&r.prepMin!==''?r.prepMin:'—','min preparo')+stat('fogo',r.cookMin!=null&&r.cookMin!==''?r.cookMin:'—','min no fogo')+
     stat('pessoas',r.port||'—',r.port===1?'porção':'porções')+stat('check',made.length?made.length+'×':'—',last?'última '+fmtDateShort(last).slice(0,5):'vezes feita');
+  const ICB='<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',ICN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+  $('d-src').innerHTML=isNet(r)?`${ICN}<div><b>Da internet</b><span>${esc(siteOf(r.url||'')||'Site não informado')}</span></div>${r.url?`<a href="${esc(linkOf(r.url))}" target="_blank" rel="noopener">Ver original</a>`:''}`
+    :`${ICB}<div><b>Nossa receita</b><span>${esc(r.livro||LIVRO_PADRAO)}</span></div>`;
   $('d-story').hidden=!r.story;$('d-story').textContent=(r.story||'').replace(/^📖\s*/,'').replace(/^"|"$/g,'');
   renderPort(r);renderIngs(r);
   let sn=0;
@@ -2060,12 +2099,25 @@ function resetForm(){
   $('nr-name').classList.remove('err');$('nr-dif').value='';formPhotoNew=null;setFormPhoto(null);
   delRecArm=0;$('nr-del').textContent='Excluir esta receita';
 }
+const LIVRO_PADRAO='Caderno da família';
+const isNet=r=>r.src==='net';
+const siteOf=u=>{try{return new URL(/^https?:/i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const linkOf=u=>!u?'':(/^https?:/i.test(u)?u:'https://'+u);
+let formOrig='nossa';
+function setOrig(o){formOrig=o;$('or-nossa').classList.toggle('on',o==='nossa');$('or-net').classList.toggle('on',o==='net');
+  $('or-nossa').setAttribute('aria-pressed',o==='nossa');$('or-net').setAttribute('aria-pressed',o==='net');
+  $('or-nossa-box').hidden=o!=='nossa';$('or-net-box').hidden=o!=='net';}
+function fillLivros(){const set=new Set([LIVRO_PADRAO]);S.recipes.forEach(r=>!isNet(r)&&r.livro&&set.add(r.livro));
+  $('livros-dl').innerHTML=[...set].map(l=>`<option value="${esc(l)}">`).join('')}
+function setFormOrig(r){fillLivros();setOrig(r&&isNet(r)?'net':'nossa');$('nr-livro').value=r&&!isNet(r)?(r.livro||''):'';$('nr-url').value=r&&isNet(r)?(r.url||''):''}
+function applyOrig(r){const lv=$('nr-livro').value.trim(),url=$('nr-url').value.trim();
+  if(formOrig==='net'){r.src='net';r.url=url;delete r.livro}else{delete r.src;delete r.url;if(lv&&lv!==LIVRO_PADRAO)r.livro=lv;else delete r.livro}}
 function openNewRecipe(cat){
   if(sheets.includes('nr-mov'))return;
   editingId=null;editSnap=null;resetForm();
   const typ=cat&&[...CAT_KEYS.doce,...LEGACY_KEYS.doce].includes(cat)||cat==='doces'?'doce':'salgad';
   $('nr-type').value=typ;fillCatOptions(CATS[cat]?cat:null);
-  $('nr-modal-title').textContent='Nova Receita';$('nr-save-btn').textContent='Salvar receita';$('nr-del').hidden=true;
+  $('nr-modal-title').textContent='Nova Receita';$('nr-save-btn').textContent='Salvar receita';$('nr-del').hidden=true;setFormOrig(null);if(cat==='internet')setOrig('net');
   openSheet('nr-mov');
 }
 /* texto ⇄ ingredientes */
@@ -2104,7 +2156,7 @@ function openEditRecipe(){
   const sto=(r.story||'').replace(/^📖\s*/,'').replace(/^"|"$/g,'');
   $('nr-ing').value=ingTxt;$('nr-stp').value=stpTxt;$('nr-sto').value=sto;$('nr-tip').value=r.tip||'';
   editSnap={ingTxt,stpTxt,sto};
-  setFormPhoto(r.photo);
+  setFormPhoto(r.photo);setFormOrig(r);
   openSheet('nr-mov');
 }
 function readIngs(txt,orig){
@@ -2135,13 +2187,14 @@ function saveNR(){
     if(ingTxt!==editSnap.ingTxt){r.ings=readIngs(ingTxt,r.ings);delete SEP[r.id]}
     if(stpTxt!==editSnap.stpTxt)r.steps=stpTxt.split('\n').map(s=>s.trim()).filter(Boolean);
     if(sto!==editSnap.sto)r.story=sto?'📖 "'+sto+'"':'';
-    r.tip=tip;delete PORT[r.id];
+    r.tip=tip;applyOrig(r);delete PORT[r.id];
     if(r.photo!==formPhoto){const old=r.photo;r.photo=formPhoto;if(old)imgDel(old)}
     formPhotoNew=null;save();closeSheet('nr-mov');refreshAll();toast('Alterações salvas');
   }else{
     const r=mkRecipe({e:'🍽️',n:name,t:time||'—',s:'★ —',g:cat+' '+typ,port,prepMin:prep,cookMin:cook,dif:$('nr-dif').value||undefined,
       ings:readIngs(ingTxt),steps:stpTxt.split('\n').map(s=>s.trim()).filter(Boolean),story:sto?'📖 "'+sto+'"':'',tip,photo:formPhoto});
     r.id=Math.max(Date.now(),...S.recipes.map(x=>x.id+1));/* id único entre aparelhos */
+    applyOrig(r);
     S.recipes.push(r);formPhotoNew=null;save();
     closeSheetNow('nr-mov');
     refreshAll();currentRecipeId=r.id;S.opened[r.id]=Date.now();save();
