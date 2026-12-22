@@ -673,6 +673,12 @@ body{background:#E7DED2}
   .toast{bottom:calc(64px + 30px + env(safe-area-inset-bottom,0px))}
 }
 /* links guardados */
+.addor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#8A8378;font-size:13px}
+.addor:before,.addor:after{content:'';flex:1;height:1px;background:var(--brd)}
+.addman{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--brd);background:var(--sur);border-radius:18px;padding:14px 16px;font-family:var(--f);color:var(--tx)}
+.addman svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.addman b{display:block;font-size:15px}.addman span{font-size:13px;color:#8A8378}
+#add-mov .lkhint{margin-bottom:12px}
 .qbdg{position:absolute;top:8px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F2A900;color:#161412;font:700 11px/20px var(--f);font-style:normal}
 .lkadd{margin:0 20px 18px;background:var(--sur);border-radius:20px;padding:16px;box-shadow:var(--sh1)}
 .lkhint{font-size:14px;line-height:1.45;color:#6F6960;margin-bottom:12px}
@@ -740,7 +746,7 @@ body{background:#E7DED2}
         </button>
         <div class="qarow">
           <button class="qab" onclick="go('calendar')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Álbum</span></button>
-          <button class="qab" onclick="openNewRecipe()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Nova Receita</span></button>
+          <button class="qab" onclick="openAdd()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Nova Receita</span></button>
           <button class="qab" onclick="go('links')" style="position:relative"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Links</span><i class="qbdg" id="lk-bdg" hidden></i></button>
           <button class="qab" onclick="go('favs')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></button>
         </div>
@@ -1004,6 +1010,19 @@ body{background:#E7DED2}
     </div>
 
     <!-- ══════ FOLHA: NOVA COLEÇÃO ══════ -->
+    <div class="mov" id="add-mov" onclick="event.target===this&&closeSheet('add-mov')">
+      <div class="msh" role="dialog" aria-modal="true" aria-labelledby="add-ttl">
+        <div class="mhdl"></div>
+        <div class="mhd"><h2 class="mttl" id="add-ttl">Nova receita</h2><button class="ibtn" onclick="closeSheet('add-mov')" aria-label="Fechar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="lkhint">Achou uma receita boa na internet? Cole o link aqui. Ela fica em <b>Links</b> até o Igor colocar no app.</div>
+        <div class="lkrow"><input type="url" class="finp" id="ad-url" placeholder="Cole o link aqui" inputmode="url" autocomplete="off" enterkeyhint="done">
+          <button class="lkpaste" onclick="pasteLink('ad-url')" type="button">Colar</button></div>
+        <input type="text" class="finp" id="ad-note" placeholder="Nome ou observação (opcional)" maxlength="120" style="margin-top:8px">
+        <button class="fpbtn" style="margin-top:10px;width:100%" onclick="addLink('ad')">Guardar link</button>
+        <div class="addor"><span>ou</span></div>
+        <button class="addman" onclick="closeSheetNow('add-mov');openNewRecipe()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><div><b>Escrever a receita à mão</b><span>Nome, ingredientes e modo de preparo</span></div></button>
+      </div>
+    </div>
     <div class="mov" id="nc-mov" onclick="event.target===this&&closeSheet('nc-mov')">
       <div class="msh" role="dialog" aria-modal="true" aria-labelledby="nc-ttl">
         <div class="mhdl"></div>
@@ -1622,7 +1641,7 @@ document.querySelectorAll('svg[data-icon]').forEach(s=>s.innerHTML=ICONS[s.datas
 document.querySelectorAll('nav.nav').forEach(c=>{
   const a=c.dataset.active;
   c.innerHTML=navItem(NAVS[0],a)+navItem(NAVS[1],a)+
-    '<div class="nfabw"><button class="nfab" onclick="openNewRecipe()" aria-label="Nova receita"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>'+
+    '<div class="nfabw"><button class="nfab" onclick="openAdd()" aria-label="Nova receita"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>'+
     navItem(NAVS[2],a)+navItem(NAVS[3],a);
 });
 
@@ -2141,14 +2160,17 @@ function resetForm(){
 const LINKI='<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',CHKI='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
 const cleanUrl=u=>{u=(u||'').trim();const m=u.match(/https?:\/\/\S+/i);if(m)u=m[0];else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;else return '';return u.replace(/[)\]>.,;]+$/,'')};
 const fmtDia=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-async function pasteLink(){try{const t=await navigator.clipboard.readText();if(t){$('lk-url').value=t.trim();return}}catch(e){}toast('Toque e segure no campo e escolha Colar');$('lk-url').focus()}
-function addLink(){
-  const url=cleanUrl($('lk-url').value);
-  if(!url){$('lk-url').classList.add('err');toast('Cole um link de receita');$('lk-url').focus();return}
-  $('lk-url').classList.remove('err');
+async function pasteLink(f){f=f||'lk-url';try{const t=await navigator.clipboard.readText();if(t){$(f).value=t.trim();return}}catch(e){}toast('Toque e segure no campo e escolha Colar');$(f).focus()}
+function openAdd(){if(sheets.includes('add-mov'))return;$('ad-url').value='';$('ad-note').value='';$('ad-url').classList.remove('err');openSheet('add-mov')}
+function addLink(pf){
+  pf=pf||'lk';const U=$(pf+'-url'),N=$(pf+'-note');
+  const url=cleanUrl(U.value);
+  if(!url){U.classList.add('err');toast('Cole um link de receita');U.focus();return}
+  U.classList.remove('err');
   if(S.links.some(l=>l.url===url)){toast('Esse link já está guardado');return}
-  S.links.unshift({id:Math.max(Date.now(),...S.links.map(l=>l.id+1)),url,note:$('lk-note').value.trim(),at:new Date().toISOString(),done:false});
-  $('lk-url').value='';$('lk-note').value='';save();renderLinks();renderHome();toast('Link guardado');
+  S.links.unshift({id:Math.max(Date.now(),...S.links.map(l=>l.id+1)),url,note:N.value.trim(),at:new Date().toISOString(),done:false});
+  U.value='';N.value='';save();renderLinks();renderHome();
+  if(pf==='ad'){closeSheet('add-mov');toast('Link guardado. Ele fica em Links')}else toast('Link guardado');
 }
 let rmLinkArm={id:0,t:0};
 function rmLink(id){
