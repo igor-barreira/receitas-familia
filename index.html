@@ -635,6 +635,12 @@ body{background:#E7DED2}
 .pbtn{width:44px;height:44px;border:0;background:var(--yel);color:var(--ink);font-weight:700;box-shadow:0 4px 10px rgba(242,169,0,.3)}
 .pbtn:disabled{background:var(--bg2);box-shadow:none}
 .pval{font-family:var(--fs);font-weight:800;font-size:20px}
+.fracbox{background:var(--sur);border-radius:20px;padding:8px 8px 8px 18px;box-shadow:var(--sh1);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fracbox>span{font-size:14px;color:var(--tx2)}
+.fseg{display:flex;background:var(--bg2);border-radius:14px;padding:3px;gap:2px}
+.fopt{border:0;background:transparent;border-radius:11px;min-width:58px;height:38px;padding:0 12px;font-size:14px;font-weight:600;color:var(--tx2);transition:background-color .16s,color .16s,box-shadow .2s}
+.fopt.on{background:var(--yel);color:var(--ink);box-shadow:0 4px 10px rgba(242,169,0,.3)}
+.fopt:active{transform:scale(.96)}
 .ingit.done .ingck{background:var(--ink);border-color:var(--ink)}
 .ingqt{color:var(--acct)}
 .ingsec,.stpsec{color:var(--acct)}
@@ -903,6 +909,14 @@ body{background:#E7DED2}
           <div class="story" id="d-story" hidden></div>
           <button class="ckbtn" onclick="go('cook')"><svg viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>Iniciar Modo Cozinha</button>
           <button class="sbtn" onclick="openFinish(false)">✓ Já fiz — registrar no Álbum</button>
+          <div class="fracbox" role="radiogroup" aria-label="Quanto da receita">
+            <span>Fazer</span>
+            <div class="fseg" id="frac-seg">
+              <button class="fopt" data-f="1" onclick="setFrac(1)" role="radio">Inteira</button>
+              <button class="fopt" data-f="0.5" onclick="setFrac(0.5)" role="radio">Meia</button>
+              <button class="fopt" data-f="0.3333333333333333" onclick="setFrac(1/3)" role="radio">⅓</button>
+            </div>
+          </div>
           <div class="portbox">
             <span>Porções</span>
             <div class="pctl">
@@ -1670,12 +1684,16 @@ function fmtQty(v){
   if(f<.03)return String(w);if(f>.97)return String(w+1);
   return String(Math.round(v*10)/10).replace('.',',');
 }
+const UPL=['xícara','lata','copo','pacote','fatia','dente','pitada','litro','barra'];
+function unitNum(u,v){const one=v<=1+1e-9;if(one&&UPL.includes(u.slice(0,-1))&&u.endsWith('s'))return u.slice(0,-1);if(!one&&UPL.includes(u))return u+'s';return u}
 const TIGHT=['g','kg','ml','l'];
 function fmtIng(ing,base,port){
   if(ing.b==null)return esc(ing.u||'');
-  const q=fmtQty(ing.b/(base||1)*port);
+  const v=ing.b/(base||1)*port;
+  const q=(['g','ml'].includes(ing.u)&&v>=10)?String(Math.round(v)):fmtQty(v);
   if(!ing.u)return q;
-  return TIGHT.includes(ing.u)?q+ing.u:q+' '+esc(ing.u);
+  if(TIGHT.includes(ing.u))return q+ing.u;
+  return q+' '+esc(unitNum(ing.u,v));
 }
 const iconKey=r=>catOf(r)||(hasTag(r,'doce')?'doce':'salgada');
 const catColors=r=>{const k=catOf(r);return k?[CATS[k][2],CATS[k][3]]:TYPECOL[iconKey(r)]};
@@ -1864,8 +1882,11 @@ function toggleCol(id){
    RECEITA (detalhe)
 ═══════════════════════════════════════ */
 let currentRecipeId=null;
-const PORT={},SEP={};
+const PORT={},SEP={},FRAC={};
 const portOf=r=>PORT[r.id]||r.port||1;
+const fracOf=r=>FRAC[r.id]||1;
+const qtyPort=r=>portOf(r)*fracOf(r);
+const FRACNM={1:'',0.5:'meia receita',[1/3]:'⅓ da receita'};
 const sepOf=r=>SEP[r.id]||(SEP[r.id]=new Set());
 function openDetail(id){
   const r=findR(id);if(!r)return;
@@ -1909,13 +1930,15 @@ function renderDetail(){
 const isDocetype=r=>hasTag(r,'doce');
 const isSecStep=s=>/:\s*$/.test(s)&&s.length<=40;
 function realSteps(r){let sec='';const out=[];r.steps.forEach(s=>{if(isSecStep(s))sec=s.replace(/:\s*$/,'');else out.push({s,sec})});return out}
-function renderPort(r){const p=portOf(r);$('prt').textContent=p;$('prt-m').disabled=p<=1;$('prt-p').disabled=p>=99}
+function renderPort(r){const p=portOf(r),f=fracOf(r);$('prt').textContent=f===1?p:fmtQty(p*f);$('prt-m').disabled=f===1&&p<=1;$('prt-p').disabled=p>=99;
+  document.querySelectorAll('#frac-seg .fopt').forEach(b=>{const on=Math.abs(+b.dataset.f-f)<1e-6;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
+function setFrac(f){const r=findR(currentRecipeId);if(!r)return;delete PORT[r.id];if(f===1)delete FRAC[r.id];else FRAC[r.id]=f;renderPort(r);renderIngs(r);if(f!==1)toast(f===.5?'Quantidades pela metade':'Quantidades divididas por 3')}
 function renderIngs(r){
-  const p=portOf(r),sep=sepOf(r);
+  const p=qtyPort(r),sep=sepOf(r);
   $('d-ings').innerHTML=r.ings.map((ing,i)=>ing.sec?`<div class="ingsec">${esc(ing.nm)}</div>`:`<button class="ingit${sep.has(i)?' done':''}" onclick="toggleSep(${i})" role="checkbox" aria-checked="${sep.has(i)}"><span class="ingck"></span><span class="ingnm">${esc(ing.nm)}</span><span class="ingqt">${fmtIng(ing,r.port,p)}</span></button>`).join('')||'<div class="sechint">Nenhum ingrediente cadastrado.</div>';
 }
 function toggleSep(i){const r=findR(currentRecipeId);const s=sepOf(r);s.has(i)?s.delete(i):s.add(i);renderIngs(r);if(cur==='cook')renderCkIngs()}
-function chgPort(d){const r=findR(currentRecipeId);if(!r)return;PORT[r.id]=Math.max(1,Math.min(99,portOf(r)+d));renderPort(r);renderIngs(r)}
+function chgPort(d){const r=findR(currentRecipeId);if(!r)return;const f=fracOf(r);if(f!==1){const cur=portOf(r)*f;delete FRAC[r.id];PORT[r.id]=Math.max(1,Math.min(99,(d>0?Math.floor(cur+1e-9):Math.ceil(cur-1e-9))+d))}else PORT[r.id]=Math.max(1,Math.min(99,portOf(r)+d));renderPort(r);renderIngs(r)}
 function toggleFav(){
   const r=findR(currentRecipeId);if(!r)return;
   r.fav=!r.fav;save();refreshAll();
@@ -1969,8 +1992,8 @@ function ckNext(){const r=findR(currentRecipeId);if(!r)return;if(ckI<realSteps(r
 function ckPrev(){if(ckI>0){ckI--;updCk()}}
 function ckTab(t){['steps','ings','timers'].forEach(k=>{$('ct-'+k).classList.toggle('act',k===t);$('ct-'+k).setAttribute('aria-selected',k===t);$('cp-'+k).hidden=k!==t})}
 function renderCkIngs(){
-  const r=findR(currentRecipeId);if(!r)return;const p=portOf(r),sep=sepOf(r);
-  $('ck-ings-hint').textContent=`Toque para marcar o que já separou · ${plural(p,'porção','porções')}`;
+  const r=findR(currentRecipeId);if(!r)return;const p=qtyPort(r),sep=sepOf(r),fn=FRACNM[fracOf(r)];
+  $('ck-ings-hint').textContent=`Toque para marcar o que já separou · ${fn||plural(p,'porção','porções')}`;
   $('ck-ings-list').innerHTML=r.ings.map((ing,i)=>ing.sec?`<div class="cksec">${esc(ing.nm)}</div>`:`<button class="ckingi${sep.has(i)?' done':''}" onclick="toggleSep(${i})" role="checkbox" aria-checked="${sep.has(i)}"><span class="ckick"></span><span class="ckinm">${esc(ing.nm)}</span><span class="ckiqt">${fmtIng(ing,r.port,p)}</span></button>`).join('');
 }
 function stepMinutes(s){
@@ -2277,7 +2300,7 @@ function saveNR(){
     if(ingTxt!==editSnap.ingTxt){r.ings=readIngs(ingTxt,r.ings);delete SEP[r.id]}
     if(stpTxt!==editSnap.stpTxt)r.steps=stpTxt.split('\n').map(s=>s.trim()).filter(Boolean);
     if(sto!==editSnap.sto)r.story=sto?'📖 "'+sto+'"':'';
-    r.tip=tip;applyOrig(r);delete PORT[r.id];
+    r.tip=tip;applyOrig(r);delete PORT[r.id];delete FRAC[r.id];
     if(r.photo!==formPhoto){const old=r.photo;r.photo=formPhoto;if(old)imgDel(old)}
     formPhotoNew=null;save();closeSheet('nr-mov');refreshAll();toast('Alterações salvas');
   }else{
