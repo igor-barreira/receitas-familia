@@ -137,13 +137,14 @@ select,.chip{background:var(--bg3);color:var(--tx);border:0;border-radius:99px;p
   <div class="rod">
     <select id="modelo" aria-label="Modelo"><option value="">Modelo padrão</option><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="fable">Fable</option></select>
     <button class="chip" id="bPing">Testar PC</button>
+    <button class="chip" id="bAcesso">Copiar acesso</button>
     <button class="chip" id="bSair">Sair</button>
   </div>
 </nav>
 <div id="entrada">
   <h2>Controle Remoto</h2>
-  <p>Digite o código de acesso que o Claude te passou no PC.</p>
-  <input id="eCod" placeholder="código (xxxx-xxxx-xxxx-xxxx)" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <p>Cole o link de acesso (ele preenche tudo) ou digite o código que o Claude te passou no PC.</p>
+  <input id="eCod" placeholder="link de acesso ou código" autocomplete="off" autocapitalize="none" spellcheck="false">
   <input id="eTok" placeholder="chave do GitHub ou link do app Receitas" autocomplete="off" autocapitalize="none" spellcheck="false">
   <button id="eOk">Entrar</button>
 </div>
@@ -175,11 +176,15 @@ const utf8b64=s=>b64e(te.encode(s)),b64utf8=s=>td.decode(b64d(s.replace(/\s/g,''
 
 // ---------- GitHub ----------
 function gh(p,o={}){return fetch('https://api.github.com/repos/'+REPO+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'},o.headers||{})}))}
+function recusa(r){
+  if(r.status===401)throw new Error('A chave do GitHub não vale mais.');
+  if(r.status===403||r.status===429)throw new Error('O GitHub bloqueou por um tempo. Tente daqui a pouco.');
+}
 async function enfileirar(payload){
   const blob=await cifrar(payload);
   for(let i=0;i<6;i++){
     const r=await gh('/contents/fila.json?ref='+BR);
-    if(r.status===401||r.status===403)throw new Error('A chave do GitHub não vale mais.');
+    recusa(r);
     let sha,msgs=[];
     if(r.ok){const j=await r.json();sha=j.sha;try{msgs=JSON.parse(b64utf8(j.content)).msgs||[]}catch(e){}}
     else if(r.status!==404)throw new Error('GitHub respondeu '+r.status);
@@ -198,7 +203,7 @@ async function subirAnexo(arq,u8){
   for(let i=0;i<3;i++){
     const w=await gh('/contents/'+arq,{method:'PUT',body});
     if(w.ok)return;
-    if(w.status===401||w.status===403)throw new Error('A chave do GitHub não vale mais.');
+    recusa(w);
     if(w.status===413||w.status===422&&i)throw new Error('Arquivo grande demais para o canal.');
     await new Promise(r=>setTimeout(r,1500*(i+1)));
   }
@@ -407,19 +412,26 @@ $('#bPc').onclick=async()=>{const b=$('#bPc');b.textContent='…';
 $('#bPing').onclick=async()=>{const b=$('#bPing');b.textContent='Testando…';const t0=Date.now();
   try{const id=await mandar('ping');for(let i=0;i<16;i++){await new Promise(r=>setTimeout(r,2000));const v=await lerResp(id);if(v){aviso('PC ligado ✓ ('+tempo(Date.now()-t0)+')');b.textContent='Testar PC';return}}aviso('O PC não respondeu em 30 s.')}catch(e){aviso(e.message)}b.textContent='Testar PC'};
 const sel=$('#modelo');sel.value=LS.get('cr-modelo','');sel.onchange=()=>LS.set('cr-modelo',sel.value);
+// o atalho do iPhone não enxerga os dados do Safari: copia aqui, cola lá
+$('#bAcesso').onclick=async()=>{const l=location.origin+location.pathname+'#k='+encodeURIComponent(TOK)+'&c='+encodeURIComponent(COD);
+  try{await navigator.clipboard.writeText(l);aviso('Acesso copiado. Cole no atalho da tela inicial.')}catch(e){aviso('Não consegui copiar.')}};
 $('#bSair').onclick=()=>{if(!confirm('Sair deste aparelho? As conversas daqui somem.'))return;['cr-c','cr-k','cr-convs','cr-atual','cr-pc'].forEach(k=>localStorage.removeItem(k));location.reload()};
 
 async function entrar(){
   if(!COD||!TOK){$('#entrada').classList.add('on');$('#eCod').value=COD;$('#eTok').value=TOK;$('#eTok').style.display=TOK?'none':'';return}
   await chave();
   try{const r=await gh('/contents/pc.json?ref='+BR,{headers:{Accept:'application/vnd.github.raw+json'}});
-    if(r.status===401||r.status===403){TOK='';LS.set('cr-k','');aviso('Chave do GitHub recusada.');return entrar()}
+    if(r.status===403||r.status===429)aviso('O GitHub bloqueou por um tempo. Seu acesso continua salvo.');
+    if(r.status===401){TOK='';LS.set('cr-k','');aviso('Chave do GitHub recusada.');return entrar()}
     if(r.ok){try{await decifrar(await r.text())}catch(e){COD='';LS.set('cr-c','');aviso('Código errado.');return entrar()}}
   }catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}   // pede para o celular não limpar os dados
   $('#entrada').classList.remove('on');render.forcar=true;render();vigiar();
 }
-$('#eOk').onclick=()=>{const c=$('#eCod').value.trim().toLowerCase();let k=$('#eTok').value.trim();
-  const mk=k.match(/[#&]k=([^&\s]+)/);if(mk)k=decodeURIComponent(mk[1]);   // aceita o link de sincronização das Receitas
+$('#eOk').onclick=()=>{let c=$('#eCod').value.trim(),k=$('#eTok').value.trim();
+  const tudo=c+' '+k,mk=tudo.match(/[#&]k=([^&\s]+)/),mc=tudo.match(/[#&]c=([^&\s]+)/);   // link em qualquer campo (o das Receitas só tem a chave)
+  if(mk)k=decodeURIComponent(mk[1]);if(mc)c=decodeURIComponent(mc[1]);else if(/[#&]k=/.test(c))c='';
+  c=c.toLowerCase();if(c)$('#eCod').value=c;
   if(!c||!k){aviso('Preencha os campos.');return}
   COD=c;TOK=k;LS.set('cr-c',c);LS.set('cr-k',k);entrar()};
 entrar();
