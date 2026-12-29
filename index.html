@@ -404,6 +404,8 @@ button.calc:hover{background:var(--bg2)}
 .finp,.ftarea,.fsel{width:100%;background:var(--bg2);border:1.5px solid var(--brd);border-radius:var(--rsm);padding:12px 14px;font-size:16px;outline:none;color:var(--tx);transition:border-color .18s;margin-bottom:14px}
 .finp:focus,.ftarea:focus,.fsel:focus{border-color:var(--acc)}
 .finp.err{border-color:var(--red);background:var(--redl)}
+input[type=date].finp{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;max-width:100%;min-height:48px;text-align:left}
+input[type=date].finp::-webkit-date-and-time-value{text-align:left}
 .ftarea{resize:vertical;min-height:96px;line-height:1.5}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
